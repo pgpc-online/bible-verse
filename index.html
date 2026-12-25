@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Daily Verse | John Ramos</title>
+<meta name="claude:search" content="A random Bible verse page styled like a magazine cover. Each click prints a new verse with its reference, and the text can be copied.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root { color-scheme: light; --bg:#f1f0ec; --fg:#171717; --accent:#1557d6; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); font-family:"IBM Plex Mono",monospace; transition:background .3s,color .3s; }
+header, footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:16px 24px; border-bottom:4px solid; text-transform:uppercase; }
+footer { border:0; border-top:4px solid; }
+main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:32px 24px; }
+#mark { font:800 160px/.6 "Bricolage Grotesque",sans-serif; color:var(--accent); }
+blockquote { margin:0; font:800 clamp(34px,6.5vw,88px)/1.02 "Bricolage Grotesque",sans-serif; letter-spacing:-.03em; text-transform:uppercase; animation:in .4s ease-out; }
+main.alt { text-align:right; }
+@keyframes in { from { opacity:0; transform:translateY(24px); } }
+button { min-height:52px; padding:0 24px; font:600 16px "IBM Plex Mono",monospace; text-transform:uppercase; cursor:pointer; background:var(--bg); color:var(--fg); border:3px solid; box-shadow:5px 5px 0 var(--fg); }
+button:active { transform:translate(5px,5px); box-shadow:none; }
+@media (prefers-reduced-motion:reduce) { blockquote { animation:none; } }
+#ref { font-size:18px; font-weight:600; }
+</style></head>
+<body>
+<header><span>The Daily Verse</span><span id="issue">No. 01</span></header>
+<main><div id="mark" aria-hidden="true">“</div><blockquote id="quote" aria-live="polite"></blockquote><p id="ref"></p></main>
+<footer><button id="next">New verse</button><button id="copy">Copy</button></footer>
+<script>
+const quotes = ["I can do all things through Christ, who strengthens me.", "Trust in the LORD with all your heart, and don’t lean on your own understanding.", "Casting all your worries on him, because he cares for you.", "Come to me, all you who labour and are heavily burdened, and I will give you rest.", "Be still, and know that I am God.", "Your word is a lamp to my feet, and a light for my path.", "Let all that you do be done in love.", "Let’s not be weary in doing good, for we will reap in due season if we don’t give up."];
+const refs = ["Philippians 4:13", "Proverbs 3:5", "1 Peter 5:7", "Matthew 11:28", "Psalm 46:10", "Psalm 119:105", "1 Corinthians 16:14", "Galatians 6:9"];
+// [background, text] pairs taken from the mockup
+// More WEB verses: [reference, text]
+const more = [["Jeremiah 29:11", "“For I know the thoughts that I think towards you,” says the LORD, “thoughts of peace, and not of evil, to give you hope and a future.”"], ["Isaiah 41:10", "Don’t you be afraid, for I am with you. Don’t be dismayed, for I am your God."], ["Joshua 1:9", "Be strong and courageous. Don’t be afraid. Don’t be dismayed, for the LORD your God is with you wherever you go."], ["Romans 8:28", "We know that all things work together for good for those who love God."], ["Psalm 31:24", "Be strong, and let your heart take courage, all you who hope in the LORD."], ["John 14:27", "Peace I leave with you. My peace I give to you. Don’t let your heart be troubled, neither let it be fearful."], ["Psalm 34:18", "The LORD is near to those who have a broken heart, and saves those who have a crushed spirit."], ["Matthew 6:34", "Therefore don’t be anxious for tomorrow, for tomorrow will be anxious for itself."], ["Psalm 23:1", "The LORD is my shepherd; I shall lack nothing."], ["Hebrews 11:1", "Now faith is assurance of things hoped for, proof of things not seen."], ["2 Corinthians 5:7", "For we walk by faith, not by sight."], ["Psalm 37:5", "Commit your way to the LORD. Trust also in him, and he will do this."], ["Romans 10:17", "So faith comes by hearing, and hearing by the word of God."], ["Matthew 21:22", "All things, whatever you ask in prayer, believing, you will receive."], ["1 John 4:19", "We love him, because he first loved us."], ["John 15:12", "This is my commandment, that you love one another, even as I have loved you."], ["Ephesians 4:32", "Be kind to one another, tender hearted, forgiving each other, just as God also in Christ forgave you."], ["Colossians 3:14", "Above all these things, walk in love, which is the bond of perfection."], ["Proverbs 17:17", "A friend loves at all times."], ["Isaiah 40:31", "Those who wait for the LORD will renew their strength."], ["Exodus 14:14", "The LORD will fight for you, and you shall be still."], ["Philippians 4:4", "Rejoice in the Lord always! Again I will say, “Rejoice!”"], ["Psalm 118:24", "This is the day that the LORD has made. We will rejoice and be glad in it!"], ["1 Thessalonians 5:16–18", "Always rejoice. Pray without ceasing. In everything give thanks."], ["Psalm 56:3", "When I am afraid, I will put my trust in you."], ["Proverbs 16:3", "Commit your deeds to the LORD, and your plans shall succeed."], ["Mark 9:23", "All things are possible to him who believes."], ["Psalm 9:10", "Those who know your name will put their trust in you, for you, LORD, have not forsaken those who seek you."], ["Nahum 1:7", "The LORD is good, a stronghold in the day of trouble; and he knows those who take refuge in him."], ["1 Corinthians 13:4", "Love is patient and is kind."], ["1 John 4:8", "He who doesn’t love doesn’t know God, for God is love."], ["Matthew 5:9", "Blessed are the peacemakers, for they shall be called children of God."], ["Luke 6:31", "As you would like people to do to you, do exactly so to them."], ["Proverbs 10:12", "Hatred stirs up strife, but love covers all wrongs."], ["Psalm 18:2", "The LORD is my rock, my fortress, and my deliverer."], ["Psalm 27:1", "The LORD is my light and my salvation. Whom shall I fear?"], ["Deuteronomy 20:4", "For the LORD your God is he who goes with you, to fight for you against your enemies, to save you."], ["2 Timothy 1:7", "For God didn’t give us a spirit of fear, but of power, love, and self-control."], ["Psalm 121:2", "My help comes from the LORD, who made heaven and earth."], ["Psalm 16:11", "You will show me the path of life. In your presence is fullness of joy."], ["Proverbs 17:22", "A cheerful heart makes good medicine."], ["Psalm 136:1", "Give thanks to the LORD, for he is good; for his loving kindness endures forever."], ["James 1:17", "Every good gift and every perfect gift is from above."], ["Psalm 28:7", "The LORD is my strength and my shield. My heart has trusted in him, and I am helped."], ["Proverbs 3:6", "In all your ways acknowledge him, and he will make your paths straight."], ["Psalm 25:4", "Show me your ways, LORD. Teach me your paths."], ["Proverbs 19:21", "There are many plans in a man’s heart, but the LORD’s counsel will prevail."], ["James 3:17", "But the wisdom that is from above is first pure, then peaceful, gentle, reasonable."], ["Psalm 143:8", "Cause me to hear your loving kindness in the morning, for I trust in you."], ["Psalm 86:5", "For you, Lord, are good, and ready to forgive, abundant in loving kindness to all those who call on you."], ["Micah 7:8", "When I fall, I will arise. When I sit in darkness, the LORD will be a light to me."], ["Ephesians 1:7", "In him we have our redemption through his blood, the forgiveness of our trespasses."], ["Psalm 51:10", "Create in me a clean heart, O God. Renew a right spirit within me."], ["Revelation 21:4", "He will wipe away every tear from their eyes. Death will be no more; neither will there be mourning, nor crying, nor pain any more."]];
+more.forEach(([r, q]) => { refs.push(r); quotes.push(q); });
+const themes = [["#005bb8","#f4f04a"],["#e8bbb0","#1e1a6e"],["#3a1f5e","#2fe0dc"],["#00708c","#ffd84a"],["#7b3fe4","#8ffff0"],["#c9393d","#ffffff"],["#47823a","#ffffff"],["#002b55","#e6e04a"],["#000000","#ff3b14"]];
+let theme = -1;
+function recolor() {
+  // skip the current pair, so the color always changes
+  theme = theme < 0 ? Math.floor(Math.random() * themes.length) : (theme + 1 + Math.floor(Math.random() * (themes.length - 1))) % themes.length;
+  const [bg, fg] = themes[theme];
+  [["--bg", bg], ["--fg", fg], ["--accent", fg]].forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+}
+let count = 0, i;
+const $ = id => document.getElementById(id);
+function show() {
+  count++;
+  $("quote").replaceWith(Object.assign($("quote").cloneNode(), { textContent: quotes[i] }));
+  $("ref").textContent = refs[i] + " · WEB British Edition";
+  $("issue").textContent = "No. " + String(count).padStart(2, "0");
+  // smaller type for long verses so they fit the screen
+  $("quote").style.fontSize = quotes[i].length > 110 ? "clamp(24px,4.2vw,56px)" : "";
+  recolor();
+  document.querySelector("main").classList.toggle("alt", count % 2 === 0);
+  $("copy").textContent = "Copy";
+}
+$("next").onclick = () => { i = (i + 1 + Math.floor(Math.random() * (quotes.length - 1))) % quotes.length; show(); };
+$("copy").onclick = () => navigator.clipboard.writeText(quotes[i] + " — " + refs[i]).then(() => $("copy").textContent = "Copied!").catch(() => $("copy").textContent = "Select text to copy");
+i = Math.floor(Math.random() * quotes.length);
+show();
+</script></body></html>
